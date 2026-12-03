@@ -1,30 +1,56 @@
 package com.itera.pam.p9.latihan
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.itera.pam.p9.getPlatformName
+import com.itera.pam.p9.hasCameraPermission
 
 // Hands-on 2: Permission Check (Platform-Aware)
-// `hasCameraPermission()` sudah diimplementasikan lewat expect/actual: cek
-// ASLI di Android (ContextCompat.checkSelfPermission), stub `true` di
-// iOS/Desktop karena model permission-nya berbeda dan di luar cakupan
-// hands-on ini.
-//
-// TODO 1: import com.itera.pam.p9.hasCameraPermission
-// TODO 2: Tampilkan status izin kamera memakai hasCameraPermission()
-// TODO 3: Tampilkan pesan berbeda tergantung true/false-nya
-
 @Composable
 fun Handson2Screen() {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text("Hands-on 2: Permission Check")
-        Text("Status izin kamera: ???") // TODO 2 & 3
-        Button(onClick = { /* simulasi tombol minta izin, di luar cakupan hands-on ini */ }) {
-            Text("Simulasikan Minta Izin")
+    var izinKamera by remember { mutableStateOf(hasCameraPermission()) }
+
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Hands-on 2: Permission Check",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text("Platform aktif: ${getPlatformName()}")
+        Text(
+            text = if (izinKamera) {
+                "Status izin kamera: DIBERIKAN"
+            } else {
+                "Status izin kamera: BELUM DIBERIKAN / DITOLAK"
+            },
+            color = if (izinKamera) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.error
+            }
+        )
+        Text(
+            text = if (izinKamera) {
+                "Kamera siap dipakai (di Desktop/iOS fungsi ini berupa stub true, di Android cek ContextCompat sungguhan)."
+            } else {
+                "Izin kamera belum aktif. Aplikasi tetap bisa berjalan normal tanpa foto, atau pengguna dapat mengaktifkan izin lewat menu TombolFoto."
+            }
+        )
+        Button(onClick = { izinKamera = hasCameraPermission() }) {
+            Text("Periksa Ulang Status Izin")
         }
     }
 }

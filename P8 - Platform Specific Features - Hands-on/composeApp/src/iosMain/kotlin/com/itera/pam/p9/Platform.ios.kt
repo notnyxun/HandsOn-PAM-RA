@@ -1,5 +1,12 @@
 package com.itera.pam.p9
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import platform.UIKit.UIDevice
 import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
@@ -20,3 +27,14 @@ actual fun vibrate() {
 }
 
 actual fun hasCameraPermission(): Boolean = true // stub: model permission iOS di luar cakupan hands-on ini
+
+@Composable
+actual fun TombolFotoSection() {
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text(
+            text = "Bagian 3: TombolFoto & Izin Kamera",
+            style = MaterialTheme.typography.titleMedium
+        )
+        Text("TombolFoto pada latihan ini diimplementasikan khusus untuk androidMain.")
+    }
+}
