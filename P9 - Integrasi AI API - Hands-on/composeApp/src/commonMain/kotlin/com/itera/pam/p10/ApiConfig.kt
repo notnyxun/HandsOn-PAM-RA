@@ -1,20 +1,16 @@
 package com.itera.pam.p10
 
-// GANTI nilai di bawah dengan API key Gemini kamu sendiri untuk mencoba
-// RealAiRepository dengan jawaban AI sungguhan.
+// Kunci API dibaca dari local.properties (Android BuildConfig) atau
+// environment variable (Desktop/iOS) lewat expect/actual getGeminiApiKey().
+// Dengan cara ini, tidak ada kunci asli yang tertulis di kode sumber atau
+// ikut ter-commit ke Git.
 //
-// Cara mendapatkan API key GRATIS:
-// 1. Buka https://aistudio.google.com/apikey
-// 2. Login dengan akun Google, klik "Create API key"
-// 3. Salin key-nya, tempel menggantikan "YOUR_API_KEY_HERE" di bawah
-//
-// PENTING — di aplikasi sungguhan JANGAN PERNAH commit API key ke repo
-// publik! Cara yang benar: simpan di local.properties (sudah ada di
-// .gitignore), lalu suntikkan ke BuildConfig lewat Gradle, atau lebih aman
-// lagi ambil dari server backend milikmu sendiri saat runtime. Di hands-on
-// ini kita pakai const val demi kesederhanaan, supaya fokus ke konsep
-// integrasi AI API-nya, bukan ke konfigurasi build.
-const val GEMINI_API_KEY = "YOUR_API_KEY_HERE"
+// Cara setup lokal (di file local.properties yang sudah ada di .gitignore):
+//   GEMINI_API_KEY=isi-kunci-dari-aistudio.google.com-apikey
+fun geminiApiKey(): String = getGeminiApiKey()
 
-const val GEMINI_MODEL = "gemini-1.5-flash"
+// Disesuaikan dengan daftar model aktif di https://ai.google.dev/gemini-api/docs/models
+// (gemini-1.5-flash sudah pensiun; gemini-4-hydrogen adalah model cepat & efisien terbaru).
+const val GEMINI_MODEL = "gemini-4-hydrogen"
 const val GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+const val URL_GEMINI = "$GEMINI_BASE_URL/$GEMINI_MODEL:generateContent"
