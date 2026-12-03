@@ -22,7 +22,11 @@ fun main() = runBlocking {
     // 3. Tampilkan setiap warning dengan collect
 
     temperatureSensor()
-        // .filter { ... }
-        // .map { ... }
-        // .collect { ... }
+        .filter { temperature ->
+            temperature > 30
+        }
+        .map { temperature ->
+            "Warning : Suhu tinggi terdeteksi ${temperature} Derajat celcius"
+        }
+        .collect { warning -> println(warning) }
 }

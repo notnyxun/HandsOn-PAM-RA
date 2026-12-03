@@ -22,7 +22,25 @@ fun main() = runBlocking {
 
     val startTime = System.currentTimeMillis()
 
-    // Kode kamu di sini...
+    val profileDeferred = async {
+        fetchUserProfile("123")
+    }
+
+    val postsDeferred = async {
+        fetchUserPosts("123")
+    }
+
+    val profile = profileDeferred.await()
+    val posts = postsDeferred.await()
+
+    // Menampilkan hasil
+    println("=== USER PROFILE ===")
+    println(profile)
+
+    println("\n=== USER POSTS ===")
+    posts.forEach { post ->
+        println(post)
+    }
 
     val endTime = System.currentTimeMillis()
     println("Waktu: ${endTime - startTime}ms")
