@@ -7,46 +7,76 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
-import io.ktor.client.call.body
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Hands-on 1: Ktor Client Dasar & GET Request
-// Endpoint yang dipakai di seluruh hands-on Pertemuan 6:
-// https://jsonplaceholder.typicode.com/users (fake REST API gratis untuk belajar,
-// mengembalikan array JSON berisi data user).
+private const val LAPORAN_URL = "https://jsonplaceholder.typicode.com/posts"
 
 @Serializable
-data class RemoteUser(
-    val id: Int,
-    val name: String,
-    val email: String
+data class LaporanDto(
+    val id: Int = 0,
+    val userId: Int,
+    val title: String,
+    val body: String
 )
 
-// TODO 1: Buat HttpClient dengan ContentNegotiation + json() supaya Ktor bisa
-//         otomatis decode response JSON menjadi objek Kotlin.
-//         val client = HttpClient {
-//             install(ContentNegotiation) {
-//                 json(Json { ignoreUnknownKeys = true })
-//             }
-//         }
-val client: HttpClient = TODO("Buat HttpClient dengan plugin ContentNegotiation + json()")
+@Serializable
+data class LaporanBaruDto(
+    val userId: Int = 1,
+    val title: String,
+    val body: String
+)
 
-// TODO 2: Lakukan GET request ke "https://jsonplaceholder.typicode.com/users"
-//         dan decode response body-nya menjadi List<RemoteUser>.
-suspend fun fetchUsers(): List<RemoteUser> {
-    // Kode kamu di sini...
-    // return client.get("https://jsonplaceholder.typicode.com/users").body()
-    TODO("Panggil client.get(...) lalu .body<List<RemoteUser>>()")
+data class Laporan(
+    val id: Int,
+    val judul: String,
+    val deskripsi: String,
+    val pelaporId: Int
+)
+
+fun buatClient(): HttpClient = HttpClient {
+    install(ContentNegotiation) {
+        // DTO sesuai seluruh properti JSONPlaceholder /posts.
+        json(Json { ignoreUnknownKeys = false })
+    }
 }
+
+val client: HttpClient by lazy { buatClient() }
+
+class LaporanApi(private val httpClient: HttpClient = client) {
+    suspend fun getSemua(): List<LaporanDto> =
+        httpClient.get(LAPORAN_URL).body()
+
+    suspend fun getSatu(id: Int): LaporanDto =
+        httpClient.get("$LAPORAN_URL/$id").body()
+
+    suspend fun post(laporan: LaporanBaruDto): LaporanDto =
+        httpClient.post(LAPORAN_URL) {
+            contentType(ContentType.Application.Json)
+            setBody(laporan)
+        }.body()
+}
+
+fun LaporanDto.keLaporan(): Laporan = Laporan(
+    id = id,
+    judul = title,
+    deskripsi = body,
+    pelaporId = userId
+)
 
 @Composable
 fun Handson1Screen() {
     Column(modifier = Modifier.padding(16.dp)) {
-        Text("Hands-on 1: Ktor Client Dasar & GET Request")
-        Text("Lengkapi TODO di Handson1KtorClient.kt, lalu lihat Solusi 1 untuk contoh pemanggilan fetchUsers() dari Composable.")
+        Text("Hands-on 1: DTO Laporan dan Ktor Client")
+        Text("API JSONPlaceholder /posts: GET semua, GET satu, dan POST laporan.")
+        Text("JSON strict aktif; LaporanDto mencocokkan field id, userId, title, dan body.")
     }
 }

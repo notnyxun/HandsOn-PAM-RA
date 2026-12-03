@@ -1,55 +1,126 @@
 package com.itera.pam.p6.latihan
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-// Hands-on 2: Repository Pattern & Loading State
-// Bungkus fetchUsers() (dari Handson1KtorClient.kt) di balik sebuah Repository,
-// lalu buat state holder sederhana yang merepresentasikan status pengambilan
-// data: Loading / Success / Error.
-//
-// Catatan desain: state holder ini sengaja berupa class biasa (bukan
-// androidx.lifecycle.ViewModel) supaya hands-on ini tetap fokus ke konsep
-// networking/repository — pola ViewModel yang lebih lengkap akan dipelajari
-// di Pertemuan 4 (State Management MVVM).
+fun pesanUntuk(error: Throwable): String =
+    error.message?.takeIf { it.isNotBlank() } ?: "Tidak dapat terhubung ke server. Periksa koneksi internet."
 
-class UserRepository {
-    suspend fun getUsers(): List<RemoteUser> = fetchUsers()
+interface SumberLaporanJaringan {
+    suspend fun ambilSemua(): List<Laporan>
+    suspend fun kirim(judul: String, deskripsi: String): String
 }
 
-sealed class UiState {
-    data object Loading : UiState()
-    data class Success(val users: List<RemoteUser>) : UiState()
-    data class Error(val message: String) : UiState()
+class KtorSumberLaporanJaringan(
+    private val api: LaporanApi = LaporanApi()
+) : SumberLaporanJaringan {
+    override suspend fun ambilSemua(): List<Laporan> =
+        api.getSemua().map { it.keLaporan() }
+
+    override suspend fun kirim(judul: String, deskripsi: String): String {
+        api.post(LaporanBaruDto(title = judul, body = deskripsi))
+        return "Laporan terkirim"
+    }
 }
 
-class UserListStateHolder(
-    private val repository: UserRepository = UserRepository()
+class LaporanRepository(
+    private val sumber: SumberLaporanJaringan = KtorSumberLaporanJaringan()
+) {
+    suspend fun getLaporan(): List<Laporan> = sumber.ambilSemua()
+    suspend fun kirim(judul: String, deskripsi: String): String =
+        sumber.kirim(judul, deskripsi)
+}
+
+sealed interface UiState {
+    data object Loading : UiState
+    data class Success(val laporan: List<Laporan>) : UiState
+    data class Error(val message: String) : UiState
+    data object Empty : UiState
+}
+
+class LaporanStateHolder(
+    private val repository: LaporanRepository = LaporanRepository()
 ) {
     private val _state = MutableStateFlow<UiState>(UiState.Loading)
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     suspend fun load() {
-        // TODO 1: set _state.value ke UiState.Loading sebelum mulai fetch
-        // TODO 2: panggil repository.getUsers() di dalam try-catch
-        // TODO 3: jika berhasil, set _state.value ke UiState.Success(users)
-        // TODO 4: jika gagal (catch Exception e), set _state.value ke
-        //         UiState.Error(e.message ?: "Terjadi kesalahan")
-        TODO("Lengkapi load(): Loading -> try fetch -> Success/Error")
+        _state.value = UiState.Loading
+        try {
+            val laporan = repository.getLaporan()
+            _state.value = if (laporan.isEmpty()) UiState.Empty else UiState.Success(laporan)
+        } catch (error: Exception) {
+            _state.value = UiState.Error(pesanUntuk(error))
+        }
     }
 }
 
 @Composable
-fun Handson2Screen() {
+fun Handson2Screen(onSelesai: () -> Unit = {}) {
+    val repository = remember { LaporanRepository() }
+    val scope = rememberCoroutineScope()
+    var judul by remember { mutableStateOf("") }
+    var deskripsi by remember { mutableStateOf("") }
+    var sedangKirim by remember { mutableStateOf(false) }
+    var pesan by remember { mutableStateOf<String?>(null) }
+
     Column(modifier = Modifier.padding(16.dp)) {
-        Text("Hands-on 2: Repository Pattern & Loading State")
-        Text("Lengkapi TODO di UserListStateHolder.load(), lalu lihat Solusi 2 untuk contoh penggunaannya di Compose.")
+        Text("Buat Laporan Kampus")
+        Text("Kirim laporan fasilitas ke API melalui SumberLaporanJaringan.")
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = judul,
+            onValueChange = { judul = it },
+            label = { Text("Judul laporan") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = deskripsi,
+            onValueChange = { deskripsi = it },
+            label = { Text("Deskripsi") },
+            modifier = Modifier.fillMaxWidth(),
+            minLines = 3
+        )
+        Button(
+            enabled = !sedangKirim && judul.isNotBlank() && deskripsi.isNotBlank(),
+            onClick = {
+                scope.launch {
+                    sedangKirim = true
+                    pesan = null
+                    try {
+                        val hasil = repository.kirim(judul.trim(), deskripsi.trim())
+                        pesan = hasil
+                        if (hasil == "Laporan terkirim") onSelesai()
+                    } catch (error: Exception) {
+                        pesan = pesanUntuk(error)
+                    } finally {
+                        sedangKirim = false
+                    }
+                }
+            }
+        ) {
+            if (sedangKirim) CircularProgressIndicator()
+            else Text("Kirim laporan")
+        }
+        pesan?.let { Text(it) }
     }
 }

@@ -19,29 +19,21 @@ import androidx.compose.ui.unit.dp
 import com.itera.pam.p6.latihan.Handson1Screen
 import com.itera.pam.p6.latihan.Handson2Screen
 import com.itera.pam.p6.latihan.Handson3Screen
-import com.itera.pam.p6.solusi.Handson1ScreenSolusi
-import com.itera.pam.p6.solusi.Handson2ScreenSolusi
-import com.itera.pam.p6.solusi.Handson3ScreenSolusi
 
-// Menu sederhana berbasis state (BUKAN Navigation Component — itu materi
-// Pertemuan 5) untuk berpindah antar layar latihan/solusi di hands-on ini.
 private enum class Screen(val label: String) {
     Menu("Menu"),
-    Latihan1("Latihan 1 - Ktor Client Dasar"), Solusi1("Solusi 1"),
-    Latihan2("Latihan 2 - Repository & UiState"), Solusi2("Solusi 2"),
-    Latihan3("Latihan 3 - Loading/Error UI"), Solusi3("Solusi 3"),
+    Latihan1("1 — DTO laporan dan Ktor"),
+    Latihan2("2 — Buat laporan"),
+    Latihan3("3 — Daftar laporan"),
 }
 
 @Composable
 fun App() {
     MaterialTheme {
         var screen by remember { mutableStateOf(Screen.Menu) }
-
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
+                modifier = Modifier.fillMaxSize().padding(16.dp)
                     .verticalScroll(rememberScrollState())
             ) {
                 if (screen != Screen.Menu) {
@@ -50,18 +42,14 @@ fun App() {
                 when (screen) {
                     Screen.Menu -> {
                         Text("Hands-on Pertemuan 6")
-                        Text("Networking — Ktor Client & JSON")
-                        Screen.entries.filter { it != Screen.Menu }.forEach { s ->
-                            Button(onClick = { screen = s }) { Text(s.label) }
+                        Text("Networking — Ktor Client, JSON, Repository")
+                        Screen.entries.filter { it != Screen.Menu }.forEach { item ->
+                            Button(onClick = { screen = item }) { Text(item.label) }
                         }
                     }
-
                     Screen.Latihan1 -> Handson1Screen()
-                    Screen.Solusi1 -> Handson1ScreenSolusi()
-                    Screen.Latihan2 -> Handson2Screen()
-                    Screen.Solusi2 -> Handson2ScreenSolusi()
+                    Screen.Latihan2 -> Handson2Screen(onSelesai = { screen = Screen.Latihan3 })
                     Screen.Latihan3 -> Handson3Screen()
-                    Screen.Solusi3 -> Handson3ScreenSolusi()
                 }
             }
         }

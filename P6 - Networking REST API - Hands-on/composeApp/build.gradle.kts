@@ -17,7 +17,7 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_11)
         }
     }
-
+    /*
     listOf(
         iosX64(),
         iosArm64(),
@@ -28,12 +28,12 @@ kotlin {
             isStatic = true
         }
     }
-
+    */
     jvm("desktop")
 
     sourceSets {
         val desktopMain by getting
-        val iosMain by getting
+        // val iosMain by getting
 
         androidMain.dependencies {
             implementation(compose.preview)
@@ -55,9 +55,11 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.kotlinx.serialization.json)
         }
+        /*
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
+         */
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.core)
