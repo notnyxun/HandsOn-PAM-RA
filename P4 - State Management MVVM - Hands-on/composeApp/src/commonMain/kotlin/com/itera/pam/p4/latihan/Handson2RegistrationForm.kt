@@ -1,7 +1,12 @@
 package com.itera.pam.p4.latihan
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,12 +23,12 @@ import androidx.compose.ui.unit.dp
 // dipegang oleh parent (RegistrationForm) dan dikirim turun lewat parameter.
 //
 // Checklist:
-// [ ] Stateless LabeledTextField
-// [ ] Parameter: value, onValueChange
-// [ ] State hoisted ke parent
-// [ ] Name dan Email field
-// [ ] Preview yang menampilkan "Hello, [name]!"
-// [ ] Gunakan 1 komponen untuk kedua field
+// [x] Stateless LabeledTextField
+// [x] Parameter: value, onValueChange
+// [x] State hoisted ke parent
+// [x] Name dan Email field
+// [x] Preview yang menampilkan "Hello, [name]!"
+// [x] Gunakan 1 komponen untuk kedua field
 
 // Stateless TextField component
 @Composable
@@ -32,7 +37,13 @@ fun LabeledTextField(
     value: String,
     onValueChange: (String) -> Unit
 ) {
-    // TODO: Implement dengan OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) })
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 // Parent yang menyimpan state
@@ -41,15 +52,32 @@ fun Handson2Screen() {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
 
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text("Latihan 2: Form dengan State Hoisting")
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "Latihan 2: Form dengan State Hoisting",
+            style = MaterialTheme.typography.titleMedium
+        )
 
         LabeledTextField(
             label = "Name",
             value = name,
             onValueChange = { name = it }
         )
-        // TODO: Tambahkan email field pakai LabeledTextField yang sama, hoisted ke `email`
-        // TODO: Tampilkan preview data, misal: Text("Hello, $name! Email: $email")
+
+        LabeledTextField(
+            label = "Email",
+            value = email,
+            onValueChange = { email = it }
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Hello, $name! Email: $email",
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
