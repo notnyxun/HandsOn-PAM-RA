@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -53,10 +54,32 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.core)
         }
+        val desktopTest by getting
+
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.koin.test)
+            implementation(libs.compose.ui.test)
+        }
+        desktopTest.dependencies {
+            implementation(compose.desktop.currentOs)
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "handson_p11_testing_di.composeapp.generated.resources.*",
+                    "com.itera.pam.p11.MainKt*",
+                    "com.itera.pam.p11.MainActivity*",
+                    "com.itera.pam.p11.ComposableSingletons\$MainKt*",
+                    "com.itera.pam.p11.ComposableSingletons\$MainActivityKt*"
+                )
+            }
         }
     }
 }
